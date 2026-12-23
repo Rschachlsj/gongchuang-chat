@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f6f8f8">
+<title>共创chat · 项目群</title>
+<style>
+:root{--ink:#192e34;--muted:#596e75;--teal:#096a5c;--line:#e1e9e8;--pale:#e2f4ee}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{font:15px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);margin:0;background:#f4f7f7}
+button,textarea,input{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer;border:0;border-radius:10px;background:#edf2f2;padding:9px 15px;font-weight:600}button:hover{filter:brightness(.955)}button:disabled{cursor:wait;opacity:.6}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.6px}h2{font-size:17px}
+.primary{color:white;background:var(--teal)}.tiny{font-size:13px;padding:6px 11px}
+.muted,small{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}.brand{font-size:21px;font-weight:700;letter-spacing:-.7px}
+.logo{display:inline-flex;align-items:center;justify-content:center;height:36px;width:36px;background:var(--teal);border-radius:12px;color:white}
+input,textarea{border:1px solid #cedad9;outline:0;border-radius:11px;background:white;width:100%;padding:12px 13px;font-size:16px;display:block}
+input:focus,textarea:focus{box-shadow:0 0 0 3px #d6f0e9;border-color:#1f8877}
+#gate{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 20% 10%,#d5f0e8,transparent 53%),#f1f5f5}
+#join,dialog{background:white;border:1px solid var(--line);padding:30px;border-radius:23px;width:min(430px,100%);box-shadow:0 18px 64px #2449430e;color:var(--ink)}
+label{display:block;margin:16px 0;font-size:14px;font-weight:600}label input,label textarea{font-weight:400;margin-top:5px}
+#join .brand{margin-bottom:28px}#join button{width:100%;margin-top:9px;padding:12px}#join .muted{margin-top:6px}
+.warn{color:#963d24;font-size:14px;white-space:pre-line}
+#app{margin:auto;max-width:1440px;display:grid;grid-template-columns:minmax(0,1fr) 322px;height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);background:#fff}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{padding:18px 26px 15px;border-bottom:1px solid var(--line)}
+#feed{flex:1;overflow:auto;overscroll-behavior:contain;padding:8px clamp(14px,4vw,60px) 25px;background:#f7f9f9}
+#feed article{display:flex;gap:11px;margin:20px 0;align-items:flex-start}
+#feed .mine{flex-direction:row-reverse}.mine .label{text-align:right}
+.ava{flex:none;display:grid;place-items:center;width:37px;height:37px;border-radius:13px;background:#dde9f8;color:#305780;font-weight:600}
+.bot .ava{background:#ede6fb;color:#614992}.mine .ava{background:var(--teal);color:white}
+.msg{max-width:min(78%,650px)}.label{font-size:13px;margin-bottom:6px;color:var(--muted)}
+.bubble{padding:11px 16px;border:1px solid var(--line);border-radius:4px 16px 16px 16px;background:white;white-space:pre-wrap;overflow-wrap:anywhere}
+.mine .bubble{border-radius:16px 4px 16px 16px;background:#daf3e9;border-color:#cde9de}
+.tag{display:inline-block;color:#654b93;background:#f0ecfa;border-radius:6px;font-size:12px;padding:0 6px}
+.asIssue{font-size:12px;padding:5px 1px;color:var(--muted);font-weight:400;background:none}
+.mine .asIssue{float:right}
+#empty{margin:12vh auto;text-align:center;max-width:420px;line-height:2}
+#compose{padding:10px 22px max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#compose .row{align-items:flex-end}#compose textarea{resize:none;min-height:56px;padding:11px 14px}
+#compose .primary{height:50px;min-width:76px;margin-bottom:3px}
+#mentions{display:flex;gap:6px;overflow:auto;align-items:center;white-space:nowrap;margin-bottom:8px}
+aside{min-height:0;overflow:auto;padding:24px 22px;border-left:1px solid var(--line);background:white}
+aside section{padding:20px 0;border-bottom:1px solid var(--line)}
+#repo{overflow-wrap:anywhere;font-size:14px;display:block;margin:8px 0}
+#items a{display:block;border-top:1px solid var(--line);padding:12px 0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+#items small{display:block;font-weight:600;color:var(--teal)}
+#people{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.person{background:#f1f5f4;padding:5px 9px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+#openSide,#closeSide{display:none}
+#notice{padding:6px 14px;background:#fff4dd;font-size:13px;text-align:center;color:#81551c}
+dialog{width:min(92%,500px);padding:24px}dialog::backdrop{background:#102e3860}dialog textarea{resize:vertical}
+#draftLink{padding:9px 13px;border-radius:10px;font-weight:600}
+@media(min-width:781px) and (max-height:800px){
+ #feed article{margin:9px 0}#feed{padding:4px 35px 8px}.bubble{padding:8px 14px}.label{margin-bottom:3px}
+ .asIssue{padding:2px 1px}#compose textarea{height:56px}aside section{padding:14px 0}
+}
+@media(max-width:780px){
+ #app{display:flex}main{width:100%}aside{display:none;position:fixed;inset:0 0 0 auto;width:min(100%,365px);z-index:3;box-shadow:-20px 0 90px #122b3940;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+ #app.show aside{display:block}#openSide,#closeSide{display:block}header{padding:12px 14px}
+ #feed article{gap:8px}.ava{width:32px;height:32px;border-radius:10px}.msg{max-width:83%}
+ #compose{padding:9px 12px max(12px,env(safe-area-inset-bottom))}#compose .primary{min-width:60px;padding:5px 9px}#join{padding:23px}
+ .brand{font-size:19px}.bubble{padding:10px 12px}#status{font-size:12px}
+}
+</style>
+</head>
+<body>
+<template id="mark"><div class="row brand"><span class="logo"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 5h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4V5Z" stroke="white" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 10h12v13l-4-3h-8z" fill="#92E4BD"/><circle cx="16" cy="15" r="1.3" fill="#106958"/><circle cx="20" cy="15" r="1.3" fill="#106958"/></svg></span>共创chat</div></template>
+<div id="gate">
+<form id="join">
+<div class="identity"></div>
+<h1>加入项目群</h1>
+<p class="muted">和伙伴、AI 助手一起讨论，把决定带到 GitHub。</p>
+<label id="addressField" hidden>房间服务地址<input id="address" type="url" placeholder="https://你的服务域名"></label>
+<label>你的昵称<input id="name" placeholder="群里怎么称呼你？" required maxlength="16" autocomplete="off"></label>
+<label>房间邀请码<input id="code" placeholder="向开房间的伙伴索取" required maxlength="24" spellcheck="false" autocomplete="off"></label>
+<p class="warn" id="err" role="alert"></p>
+<button class="primary" id="joinBtn">进入群聊</button>
+<button type="button" id="preview">先体验示例对话</button>
+<p class="muted">试用版 · 消息保存在房主电脑的内存中，服务关闭后清空。请勿发送敏感信息。</p>
+</form>
+</div>
+<div id="app" hidden>
+<main>
+<header class="row between"><div class="identity"></div><div class="row"><span id="status" class="muted"></span><button class="tiny" id="openSide">项目</button></div></header>
+<div id="notice" role="status" hidden></div>
+<div id="feed" role="log" aria-label="项目群消息"><div id="empty"><h2>先聊聊这次想完成什么</h2><p class="muted">伙伴可以通过房间地址和邀请码加入。<br>AI 助手上线后，点它的名字就能提问。</p></div></div>
+<form id="compose">
+<div id="mentions"></div>
+<div class="row"><textarea rows="2" id="text" aria-label="群聊消息" placeholder="写下想法，或 @助手 提问" required maxlength="2000"></textarea><button id="send" class="primary">发送</button></div>
+</form>
+</main>
+<aside>
+<div class="row between"><h2>项目空间</h2><button id="closeSide" class="tiny">返回群聊</button></div>
+<section><div class="row between"><strong>群成员</strong><span id="count" class="muted"></span></div><div id="people"></div></section>
+<section>
+<div class="row between"><strong>GitHub 任务</strong><button id="refresh" class="tiny">读取任务</button></div>
+<a target="_blank" rel="noopener noreferrer" id="repo"></a>
+<p class="muted" id="boardNote" role="status">手动读取公开仓库，聊天记录不会一起发送。</p><div id="items"></div>
+<button id="new" style="width:100%;margin-top:12px">起草新议题</button>
+</section>
+<section><p class="muted">以 @助手名 和空格开头的提问将交给对应的助手。对方确认后才会发给模型服务。</p></section>
+<button style="width:100%;margin-top:18px" id="leave">退出房间</button>
+</aside>
+</div>
+<dialog id="draft">
+<h2>起草 GitHub 议题</h2>
+<p class="muted" id="dest"></p>
+<label>标题<input id="title" maxlength="100"></label>
+<label>准备公开的内容<textarea rows="5" id="body" maxlength="900"></textarea></label>
+<p class="warn">下一步会把这些内容放入 GitHub 网址。请先删掉私密信息。在 GitHub 点击提交后才会公开。</p>
+<div class="row between" style="margin-top:18px"><button id="cancel">取消</button><a class="primary" id="draftLink" target="_blank" rel="noopener noreferrer">去 GitHub 确认</a></div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+for (const el of document.querySelectorAll('.identity')) el.append($('mark').content.cloneNode(true));
+const detached = location.protocol==='file:' || location.protocol==='capacitor:' || !!window.Capacitor;
+$('addressField').hidden=!detached;
+let base='', token='', repo='Rschachlsj/gongchuang-chat', nickname='', demo=false;
+let cursor=0, timer, generation=0, peopleKey='', connecting=false;
+function node(tag, text, cls) {
+  const n=document.createElement(tag);
+  n.textContent=text;
+  if(cls)n.className=cls;
+  return n;
+}
+function notice(text=''){$('notice').hidden=!text;$('notice').textContent=text}
+async function api(path, body){
+  let response;
+  try{
+    response=await fetch(base+'/api/'+path,{method:body?'POST':'GET',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:body?JSON.stringify(body):undefined,credentials:'omit',redirect:'error',
+      signal:AbortSignal.timeout(12000)});
+  }catch{throw Error('连接不上房间，请检查地址和网络')}
+  const result=await response.json();
+  if(!response.ok){
+    const e=Error(result.error||'请求未完成');e.status=response.status;throw e;
+  }
+  return result;
+}
+function editIssue(text=''){
+  $('dest').textContent=repo+(text.length>900?' · 长消息只取前 900 个字符':'');
+  $('title').value=text.split('\n')[0].slice(0,64);
+  $('body').value=text.slice(0,900);
+  updateDraft();
+  $('draft').showModal();
+}
+function updateDraft(){
+  const params=new URLSearchParams({title:$('title').value,body:$('body').value});
+  $('draftLink').href='https://github.com/'+repo+'/issues/new?'+params;
+}
+$('title').oninput=$('body').oninput=updateDraft;
+$('cancel').onclick=()=>$('draft').close();
+$('new').onclick=()=>editIssue();
+function display(m){
+  const mine=m.name===nickname, feed=$('feed');
+  const follow=mine||feed.scrollHeight-feed.scrollTop-feed.clientHeight<90;
+  $('empty').hidden=true;
+  const row=node('article','',''+(mine?'mine':m.agent?'bot':''));
+  const msg=node('div','','msg');
+  const label=node('div',m.name+'  ·  '+new Date(m.time).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'  ','label');
+  if(m.agent)label.append(node('span',demo?'示例 AI':'AI','tag'));
+  const action=node('button','转为议题草稿','asIssue');
+  action.onclick=()=>editIssue(m.text);
+  msg.append(label,node('div',m.text,'bubble'),action);
+  row.append(node('div',Array.from(m.name)[0],'ava'),msg);
+  feed.append(row);
+  if(feed.childElementCount>101)feed.children[1].remove();
+  if(follow)feed.scrollTop=feed.scrollHeight;
+}
+function members(people){
+  if(JSON.stringify(people)===peopleKey)return;
+  peopleKey=JSON.stringify(people);
+  $('people').replaceChildren();$('mentions').replaceChildren();
+  $('count').textContent=people.length+(demo?' 位示例成员':' 位在线');
+  for(const p of people){
+    $('people').append(node('span',p.name+(p.agent?' · AI':p.name===nickname?' · 我':''),'person'));
+    if(p.agent){
+      const b=node('button','@'+p.name,'tiny');b.type='button';
+      b.onclick=()=>{$('text').value='@'+p.name+' '+$('text').value.replace(/^@\S+\s+/,'');$('text').focus()};
+      $('mentions').append(b);
+    }
+  }
+  if(!$('mentions').children.length)$('mentions').append(node('small','暂无 AI 在线 · 先和伙伴聊聊吧'));
+}
+async function poll(g){
+  if(demo||!token||g!==generation)return;
+  try{
+    const state=await api('room?after='+cursor);
+    if(g!==generation)return;
+    members(state.people);
+    if(state.messages.length && state.messages[0].id>cursor+1)display({name:'提示',text:'只保留最近 100 条消息，更早的消息已过期。',time:Date.now()});
+    state.messages.forEach(display);
+    cursor=state.cursor;
+    $('status').textContent='已连接 · '+state.people.length+' 位在线';
+  }catch(e){
+    if(g!==generation)return;
+    if(e.status===401){reset();$('err').textContent=e.message;return}
+    $('status').textContent='断线重连中';
+  }
+  if(g===generation)timer=setTimeout(()=>poll(g),1400);
+}
+function enter(){
+  $('gate').hidden=true;$('app').hidden=false;
+  $('repo').textContent=repo;$('repo').href='https://github.com/'+repo;
+  if(!demo){poll(generation);return}
+  $('status').textContent='示例房间';
+  notice('本地演示 · 两位助手使用固定示例回复，不调用真实模型。');
+  members([{name:'小林'},{name:nickname},{name:'小策',agent:true},{name:'小验',agent:true}]);
+  const lines=[
+    ['小林','想让设计同学也能从手机参与共创。第一步怎么做？'],
+    [nickname,'@小策 把刚才的想法拆成一个可交付的小功能。'],
+    ['小策','让大家从群聊挑一条消息，改成 GitHub 议题草稿。提交前先展示仓库名和将要公开的文字。',true],
+    ['小验','建议再测一次断网。即使 GitHub 暂时打不开，也应该能继续聊天。',true]];
+  lines.forEach(([name,text,agent],i)=>display({name,text,agent,time:Date.now()-(4-i)*60000}));
+  $('feed').scrollTop=0;
+  $('boardNote').textContent='点击读取此项目的真实公开任务，或直接打开仓库。';
+}
+function reset(){
+  generation++;clearTimeout(timer);
+  token='';peopleKey='';cursor=0;demo=false;base='';repo='Rschachlsj/gongchuang-chat';
+  $('app').hidden=true;$('app').classList.remove('show');$('gate').hidden=false;
+  $('feed').querySelectorAll('article').forEach(el=>el.remove());$('empty').hidden=false;
+  $('items').replaceChildren();$('people').replaceChildren();$('mentions').replaceChildren();
+  $('boardNote').textContent='手动读取公开仓库，聊天记录不会一起发送。';
+  $('text').value=$('code').value=$('title').value=$('body').value='';
+  $('draftLink').removeAttribute('href');$('draft').close();$('err').textContent='';notice();
+}
+$('join').onsubmit=async e=>{
+  e.preventDefault();if(connecting)return;
+  $('err').textContent='';connecting=true;$('joinBtn').disabled=$('preview').disabled=true;
+  try{
+    if(detached){
+      const u=new URL($('address').value);
+      if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('请填写可信的 HTTPS 房间根地址');
+      base=u.origin;
+    }
+    nickname=$('name').value.trim();
+    const s=await api('join',{name:nickname,invite:$('code').value.trim().toUpperCase()});
+    if(!/^[\w.-]+\/[\w.-]+$/.test(s.repo))throw Error('仓库地址无效');
+    token=s.token;repo=s.repo;$('code').value='';enter();
+  }catch(e){$('err').textContent=e.message}
+  finally{connecting=false;$('joinBtn').disabled=$('preview').disabled=false}
+};
+$('preview').onclick=()=>{demo=true;nickname='阿青';enter()};
+$('leave').onclick=()=>{if(token)api('leave',{}).catch(()=>{});reset()};
+$('openSide').onclick=()=>$('app').classList.add('show');
+$('closeSide').onclick=()=>$('app').classList.remove('show');
+$('compose').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('text').value.trim(), g=generation;
+  if(!text||$('send').disabled)return;
+  if(demo){
+    display({name:nickname,text,time:Date.now()});
+    if(text.startsWith('@小策 '))display({name:'小策',agent:true,text:'先写清谁会使用、希望完成什么，再把验收步骤附在议题中。',time:Date.now()});
+    if(text.startsWith('@小验 '))display({name:'小验',agent:true,text:'请检查窄屏、断网重试和退出后重入三个场景。',time:Date.now()});
+    $('text').value='';return;
+  }
+  $('send').disabled=true;
+  try{
+    await api('send',{text});
+    if(g===generation){if($('text').value.trim()===text)$('text').value='';notice()}
+  }catch(e){if(g===generation)notice(e.message)}
+  finally{$('send').disabled=false}
+};
+$('text').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){
+    e.preventDefault();$('compose').requestSubmit();
+  }
+};
+$('refresh').onclick=async()=>{
+  const g=generation;
+  $('refresh').disabled=true;$('boardNote').textContent='正在读取…';
+  try{
+    let items;
+    if(demo){
+      const res=await fetch('https://api.github.com/repos/'+repo+'/issues?state=open&per_page=15',{signal:AbortSignal.timeout(9000),credentials:'omit'});
+      if(!res.ok)throw Error();
+      items=(await res.json()).map(x=>({type:x.pull_request?'PR':'Issue',title:x.title,number:x.number}));
+    }else items=(await api('github')).items;
+    if(g!==generation)return;
+    $('items').replaceChildren();
+    $('boardNote').textContent=items.length?'最近的开放任务 · 最多 15 条':'还没有开放的任务';
+    for(const i of items){
+      if(!Number.isSafeInteger(i.number))continue;
+      const a=node('a','');
+      a.href='https://github.com/'+repo+(i.type==='PR'?'/pull/':'/issues/')+i.number;
+      a.target='_blank';a.rel='noopener noreferrer';
+      a.append(node('small',i.type+' #'+i.number),node('span',i.title));$('items').append(a);
+    }
+  }catch{if(g===generation)$('boardNote').textContent='读取失败，列表未更新。可以点击仓库名查看，群聊仍可用。'}
+  finally{$('refresh').disabled=false}
+};
+if(location.protocol==='file:'||location.search==='?demo')$('preview').click();
+</script>
+</body>
+</html>

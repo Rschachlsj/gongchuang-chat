@@ -1,0 +1,9 @@
+{
+  "appId": "dev.gongchuang.chat",
+  "appName": "共创chat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost"
+  }
+}
